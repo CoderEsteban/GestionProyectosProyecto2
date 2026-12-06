@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="../GestionProyectos.Api/GestionProyectos.Api.csproj" />
-  <Project Path="GestionProyectos.Web.csproj" />
+  <Project Path="../GestionProyectos.Api/GestionProyectos.Api.csproj" Id="f78e32fd-da1e-4a92-8ad6-13dd96ffdf1a" />
+  <Project Path="GestionProyectos.Web.csproj" Id="c3e75d65-5b6f-4c59-a80b-e7649aa0c0ca" />
 </Solution>

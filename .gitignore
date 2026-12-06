@@ -5,3 +5,7 @@
 **/packages/
 *.user
 *.suo
+
+# Clave privada de firma JWT
+**/App_Data/jwt.key
+*.csproj.bak
