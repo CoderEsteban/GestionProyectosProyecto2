@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../GestionProyectos.Api/GestionProyectos.Api.csproj" />
+  <Project Path="GestionProyectos.Web.csproj" />
+</Solution>
