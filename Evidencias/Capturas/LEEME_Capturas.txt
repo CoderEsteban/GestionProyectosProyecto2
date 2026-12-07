@@ -1,0 +1,18 @@
+UNED 03101 - Proyecto 2. Capturas originalmente aportadas en la conversación durante las pruebas del sistema.
+No se han inventado pantallas. Solo la captura 01 fue recortada para mostrar el navegador.
+
+01_Login.png <- image(20261207-004020).webp
+02_Dashboard_Administrador.png <- image(20261207-004338).webp
+03_Administracion_Usuarios.png <- image(20261207-005439).webp
+04_Proyectos_Actualizacion.png <- image(20261207-013753).webp
+05_Tareas_Administrador.png <- image(20261207-023722).webp
+06_Tareas_Usuario.png <- image(20261207-042233).webp
+07_Formulario_Usuario.png <- image(20261207-041052).webp
+08_Dashboard_Usuario.png <- image(20261207-031047).webp
+09_Permisos_HTTP_403.png <- image(20261207-004255).png
+10_Pruebas_API_27.png <- image(20261206-235016).png
+11_Pruebas_Seguridad_9.png <- image(20261207-043118).webp
+12_Cierre_Logico_Proyecto.png <- image(20261207-043655).webp
+13_GitHub_Sin_Cambios.png <- image(20261207-043258).webp
+
+NOTA: 27 pruebas pertenecen a la primera batería antes del parche final de roles; 9 pruebas son las de seguridad posteriores. No se debe repetir la batería antigua como si reflejara la política final.
