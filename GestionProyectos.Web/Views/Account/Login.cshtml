@@ -1,0 +1,24 @@
+﻿@model GestionProyectos.Web.Models.LoginFormulario
+@{
+    ViewBag.Title = "Iniciar sesión";
+}
+<div class="form-container mx-auto" style="max-width:500px">
+    <h1 class="mb-3">Iniciar sesión</h1>
+    <p class="text-muted">Sistema de Gestión de Proyectos y Tareas</p>
+    <div class="card"><div class="card-body p-4">
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Email, "Correo electrónico", new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", autocomplete = "username", placeholder = "correo@ejemplo.com" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Password, "Contraseña", new { @class = "form-label" })
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "current-password", placeholder = "Contraseña" })
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+        }
+    </div></div>
+</div>

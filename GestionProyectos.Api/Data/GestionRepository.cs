@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
@@ -309,6 +309,7 @@ namespace GestionProyectos.Api.Data
 
         public int CrearTarea(TareaEntrada t,int usuarioId,bool admin)
         {
+            if(!admin)throw new UnauthorizedAccessException();
             ValidarTarea(t,usuarioId,admin);
             const string sql=@"INSERT INTO dbo.Tareas(IdProyecto,Titulo,Descripcion,IdAsignado,IdEstado,IdPrioridad,FechaVencimiento)
                     VALUES(@Proyecto,@Titulo,@Descripcion,@Asignado,@Estado,@Prioridad,@Vence);
@@ -317,12 +318,44 @@ namespace GestionProyectos.Api.Data
             {ParamTarea(cmd,t);cn.Open();return Convert.ToInt32(cmd.ExecuteScalar());}
         }
 
+        // SOLO_ESTADO_PRIORIDAD_USUARIO: el Usuario no modifica datos de administracion.
         public bool ActualizarTarea(int id,TareaEntrada t,int usuarioId,bool admin)
         {
             var actual=Tareas(id,null,usuarioId,admin).FirstOrDefault();
-            if(actual==null) return false;
-            ValidarTarea(t,usuarioId,admin);
-            if(!admin && actual.IdProyecto!=t.IdProyecto)throw new UnauthorizedAccessException();
+            if(actual==null)return false;
+            if(t==null)throw new ArgumentException("Datos de tarea invalidos.");
+            if(!admin)
+            {
+                // Solo se permite editar tareas asignadas directamente al usuario.
+                if(actual.IdAsignado!=usuarioId)throw new UnauthorizedAccessException();
+                // No confiar en campos ocultos ni en clientes que consuman la API directamente.
+                if(t.IdProyecto!=actual.IdProyecto ||
+                   !string.Equals(t.Titulo,actual.Titulo,StringComparison.Ordinal) ||
+                   !string.Equals(t.Descripcion??"",actual.Descripcion??"",StringComparison.Ordinal) ||
+                   t.IdAsignado!=actual.IdAsignado ||
+                   t.FechaVencimiento.HasValue!=actual.FechaVencimiento.HasValue ||
+                   (t.FechaVencimiento.HasValue &&
+                    t.FechaVencimiento.Value.Date!=actual.FechaVencimiento.Value.Date))
+                    throw new UnauthorizedAccessException();
+                if(!Existe("SELECT COUNT(*) FROM dbo.Estados WHERE Id=@I AND EntidadAplicacion=N'Tarea'",
+                    c=>Param(c,"@I",SqlDbType.Int,t.IdEstado)))
+                    throw new ArgumentException("Estado de tarea no valido.");
+                if(!Existe("SELECT COUNT(*) FROM dbo.Prioridades WHERE Id=@I",
+                    c=>Param(c,"@I",SqlDbType.Int,t.IdPrioridad)))
+                    throw new ArgumentException("Prioridad no valida.");
+                const string soloEstados=@"UPDATE dbo.Tareas
+                    SET IdEstado=@Estado,IdPrioridad=@Prioridad
+                    WHERE Id=@Id AND IdAsignado=@Usuario";
+                using(var cn=db.CrearConexion())using(var cmd=new SqlCommand(soloEstados,cn))
+                {
+                    Param(cmd,"@Id",SqlDbType.Int,id);
+                    Param(cmd,"@Usuario",SqlDbType.Int,usuarioId);
+                    Param(cmd,"@Estado",SqlDbType.Int,t.IdEstado);
+                    Param(cmd,"@Prioridad",SqlDbType.Int,t.IdPrioridad);
+                    cn.Open();return cmd.ExecuteNonQuery()>0;
+                }
+            }
+            ValidarTarea(t,usuarioId,true);
             const string sql=@"UPDATE dbo.Tareas SET IdProyecto=@Proyecto,Titulo=@Titulo,Descripcion=@Descripcion,
                        IdAsignado=@Asignado,IdEstado=@Estado,IdPrioridad=@Prioridad,FechaVencimiento=@Vence
                        WHERE Id=@Id";
@@ -332,11 +365,11 @@ namespace GestionProyectos.Api.Data
 
         public bool EliminarTarea(int id,int usuarioId,bool admin)
         {
+            if(!admin)throw new UnauthorizedAccessException();
             if(!Tareas(id,null,usuarioId,admin).Any())return false;
             using(var cn=db.CrearConexion())using(var cmd=new SqlCommand("DELETE FROM dbo.Tareas WHERE Id=@Id",cn))
             {Param(cmd,"@Id",SqlDbType.Int,id);cn.Open();return cmd.ExecuteNonQuery()>0;}
         }
-
         public IndicadoresVista Indicadores(int usuarioId,bool admin)
         {
             var r=new IndicadoresVista{TareasPorEstado=new Dictionary<string,int>()};

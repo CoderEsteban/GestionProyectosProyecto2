@@ -1,0 +1,41 @@
+﻿@model List<GestionProyectos.Web.Models.ProyectoVista>
+@{
+    ViewBag.Title = "Proyectos";
+    bool admin = (string)Session["Rol"] == "Administrador";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h1>Proyectos</h1><p>Consulta y seguimiento de proyectos.</p></div>
+    @if (admin) { <a class="btn btn-primary" href="@Url.Action("Nuevo")">Nuevo proyecto</a> }
+</div>
+@if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+<div class="table-responsive">
+<table class="table table-bordered table-striped">
+    <thead><tr><th>ID</th><th>Nombre</th><th>Responsable</th><th>Estado</th><th>Inicio</th><th>Fin estimado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Id</td><td>@p.Nombre</td><td>@p.Responsable</td><td>@p.Estado</td>
+            <td>@GestionProyectos.Web.Models.Fechas.Dia(p.FechaInicio)</td>
+            <td>@GestionProyectos.Web.Models.Fechas.Dia(p.FechaFinEstimada)</td>
+            <td class="nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Detalle", new { id = p.Id })">Detalle</a>
+                @if (admin)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Editar", new { id = p.Id })">Editar</a>
+                    if (p.Estado != "Cerrado")
+                    {
+                        using (Html.BeginForm("Cerrar", "Proyectos", new { id = p.Id }, FormMethod.Post, new { style = "display:inline", onsubmit = "return confirm('¿Cerrar proyecto?');" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cerrar</button>
+                        }
+                    }
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (!Model.Any()) { <div class="alert alert-info">No hay proyectos disponibles.</div> }

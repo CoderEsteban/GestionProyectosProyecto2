@@ -1,0 +1,215 @@
+﻿
+@model GestionProyectos.Web.Models.TareaFormulario
+@using System.Collections.Generic
+@using System.Linq
+
+@{
+    bool edicion = Model.Id > 0;
+    bool admin = ViewBag.Admin != null && (bool)ViewBag.Admin;
+
+    ViewBag.Title = edicion ? "Editar tarea" : "Nueva tarea";
+
+    var proyectos = ViewBag.Proyectos as IEnumerable<System.Web.Mvc.SelectListItem>;
+
+    var proyectoActual = proyectos == null
+        ? null
+        : proyectos.FirstOrDefault(p => p.Value == Model.IdProyecto.ToString());
+
+    string nombreProyecto = proyectoActual == null
+        ? "Proyecto #" + Model.IdProyecto
+        : proyectoActual.Text;
+}
+
+<div class="form-container">
+
+    <h1>@ViewBag.Title</h1>
+
+    @if (!admin && !edicion)
+    {
+        <div class="alert alert-danger">
+            No tiene permisos para crear tareas.
+        </div>
+
+        <a class="btn btn-secondary"
+           href="@Url.Action("Index", "Tareas")">
+            Volver a tareas
+        </a>
+    }
+    else
+    {
+        <form method="post"
+              action="@Url.Action(edicion ? "Editar" : "Nuevo", "Tareas")">
+
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+
+            @Html.ValidationSummary(false, "", new
+            {
+                @class = "text-danger"
+            })
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.IdProyecto, "Proyecto",
+                         new { @class = "form-label" })
+
+                @if (admin)
+                {
+                    @Html.DropDownListFor(
+                             m => m.IdProyecto,
+                             (IEnumerable<System.Web.Mvc.SelectListItem>)ViewBag.Proyectos,
+                             "Seleccione",
+                             new
+                             {
+                                 @class = "form-select",
+                                 required = "required"
+                             }
+                         )
+                }
+                else
+                {
+                    <div class="form-control bg-light">
+                        @nombreProyecto
+                    </div>
+
+                    @Html.HiddenFor(m => m.IdProyecto)
+                }
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Titulo, "Título",
+                         new { @class = "form-label" })
+
+                @if (admin)
+                {
+                    @Html.TextBoxFor(m => m.Titulo, new
+                    {
+                        @class = "form-control",
+                        maxlength = "150",
+                        required = "required"
+                    })
+                }
+                else
+                {
+                    <div class="form-control bg-light">
+                        @Model.Titulo
+                    </div>
+
+                    @Html.HiddenFor(m => m.Titulo)
+                }
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Descripcion, "Descripción",
+                         new { @class = "form-label" })
+
+                @if (admin)
+                {
+                    @Html.TextAreaFor(m => m.Descripcion, 3, 50, new
+                    {
+                        @class = "form-control",
+                        maxlength = "1000"
+                    })
+                }
+                else
+                {
+                    <div class="form-control bg-light"
+                         style="min-height:80px; white-space:pre-wrap;">@Model.Descripcion</div>
+
+                        @Html.HiddenFor(m => m.Descripcion)
+                    }
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+
+                    @Html.LabelFor(m => m.IdEstado, "Estado",
+                             new { @class = "form-label" })
+
+                    @Html.DropDownListFor(
+                             m => m.IdEstado,
+                             (IEnumerable<System.Web.Mvc.SelectListItem>)ViewBag.Estados,
+                             "Seleccione",
+                             new
+                             {
+                                 @class = "form-select",
+                                 required = "required"
+                             }
+                         )
+                </div>
+
+                <div class="col-md-6">
+
+                    @Html.LabelFor(m => m.IdPrioridad, "Prioridad",
+                             new { @class = "form-label" })
+
+                    @Html.DropDownListFor(
+                             m => m.IdPrioridad,
+                             (IEnumerable<System.Web.Mvc.SelectListItem>)ViewBag.Prioridades,
+                             "Seleccione",
+                             new
+                             {
+                                 @class = "form-select",
+                                 required = "required"
+                             }
+                         )
+                </div>
+            </div>
+
+            @if (admin)
+            {
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.IdAsignado, "Asignado",
+                             new { @class = "form-label" })
+
+                    @Html.DropDownListFor(
+                             m => m.IdAsignado,
+                             (IEnumerable<System.Web.Mvc.SelectListItem>)ViewBag.Asignados,
+                             "Sin asignar",
+                             new { @class = "form-select" }
+                         )
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Solo puede actualizar el estado y la prioridad
+                    de esta tarea asignada.
+                </div>
+            }
+
+            <div class="mb-3">
+                @Html.LabelFor(
+                         m => m.FechaVencimiento,
+                         "Fecha de vencimiento",
+                         new { @class = "form-label" }
+                     )
+
+                @if (admin)
+                {
+                    @Html.TextBoxFor(m => m.FechaVencimiento, new
+                    {
+                        @class = "form-control",
+                        type = "date"
+                    })
+                }
+                else
+                {
+                    <div class="form-control bg-light">
+                        @GestionProyectos.Web.Models.Fechas.Dia(Model.FechaVencimiento)
+                    </div>
+
+                    @Html.HiddenFor(m => m.FechaVencimiento)
+                }
+            </div>
+
+            <button class="btn btn-primary" type="submit">
+                Guardar tarea
+            </button>
+
+            <a class="btn btn-secondary"
+               href="@Url.Action("Index", "Tareas", new { proyectoId = Model.IdProyecto })">
+                Cancelar
+            </a>
+        </form>
+    }
+</div>

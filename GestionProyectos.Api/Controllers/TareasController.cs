@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Net;
 using System.Web.Http;
@@ -30,6 +30,7 @@ namespace GestionProyectos.Api.Controllers
             catch(Exception ex){return Manejar(ex);}
         }
 
+        [JwtAuthorize(Roles = "Administrador")]
         [HttpPost, Route("")]
         public IHttpActionResult Post(TareaEntrada entrada)
         {
@@ -54,6 +55,7 @@ namespace GestionProyectos.Api.Controllers
             catch(Exception ex){return Manejar(ex);}
         }
 
+        [JwtAuthorize(Roles = "Administrador")]
         [HttpDelete, Route("{id:int}")]
         public IHttpActionResult Delete(int id)
         {

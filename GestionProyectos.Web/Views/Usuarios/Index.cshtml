@@ -1,0 +1,35 @@
+﻿@model List<GestionProyectos.Web.Models.UsuarioVista>
+@{
+    ViewBag.Title = "Usuarios";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h1>Administración de usuarios</h1><p>Solo accesible para el rol Administrador.</p></div>
+    <a class="btn btn-primary" href="@Url.Action("Nuevo")">Nuevo usuario</a>
+</div>
+@if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+<div class="table-responsive">
+<table class="table table-bordered table-striped">
+    <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Activo</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Id</td><td>@u.Nombre</td><td>@u.Email</td><td>@u.Rol</td>
+            <td>@(u.Activo ? "Sí" : "No")</td>
+            <td class="nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Editar", new { id = u.Id })">Editar</a>
+                @if (u.Activo && (int)Session["UsuarioId"] != u.Id)
+                {
+                    using (Html.BeginForm("Desactivar", "Usuarios", new { id = u.Id }, FormMethod.Post, new { style = "display:inline", onsubmit = "return confirm('¿Desactivar usuario?');" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Desactivar</button>
+                    }
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (!Model.Any()) { <div class="alert alert-info">No hay usuarios para mostrar.</div> }

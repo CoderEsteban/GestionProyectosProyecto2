@@ -1,0 +1,32 @@
+﻿@model GestionProyectos.Web.Models.ProyectoDetalleVista
+@{
+    ViewBag.Title = "Detalle del proyecto";
+}
+<a href="@Url.Action("Index")" class="btn btn-sm btn-outline-secondary mb-3">Volver a proyectos</a>
+<h1>@Model.Proyecto.Nombre</h1>
+<p>@Model.Proyecto.Descripcion</p>
+<div class="mb-4">
+    <strong>Responsable:</strong> @Model.Proyecto.Responsable &nbsp; |
+    <strong>Estado:</strong> @Model.Proyecto.Estado &nbsp; |
+    <strong>Inicio:</strong> @GestionProyectos.Web.Models.Fechas.Dia(Model.Proyecto.FechaInicio)
+</div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4">Tareas del proyecto</h2>
+    <a href="@Url.Action("Nuevo", "Tareas", new { proyectoId = Model.Proyecto.Id })" class="btn btn-primary">Nueva tarea</a>
+</div>
+@if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+<div class="table-responsive">
+<table class="table table-bordered table-striped">
+    <thead><tr><th>ID</th><th>Título</th><th>Asignado</th><th>Estado</th><th>Prioridad</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach (var t in Model.Tareas)
+    {
+        <tr>
+            <td>@t.Id</td><td>@t.Titulo</td><td>@(t.Asignado ?? "Sin asignar")</td><td>@t.Estado</td><td>@t.Prioridad</td>
+            <td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("Editar", "Tareas", new { id = t.Id })">Editar</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (!Model.Tareas.Any()) { <div class="alert alert-info">No hay tareas visibles para este proyecto.</div> }

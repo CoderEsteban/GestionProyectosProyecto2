@@ -1,38 +1,60 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - Mi aplicación ASP.NET</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Gestión de Proyectos</title>
     @Styles.Render("~/Content/css")
-    @Scripts.Render("~/bundles/modernizr")
+    <style>
+        body { background: #fafbfc; }
+        .body-content { margin-top: 28px; margin-bottom: 50px; }
+        .navbar { background: #212529; }
+        .navbar .nav-link, .navbar .navbar-brand { color: white; }
+        .navbar .nav-link { opacity: .85; }
+        .navbar .nav-link:hover { opacity: 1; }
+        .form-label { font-weight: 600; }
+        .table td, .table th { vertical-align: middle; }
+        .stat-number { font-size: 2rem; font-weight: 700; }
+        .nowrap { white-space: nowrap; }
+        .form-container { max-width: 800px; }
+        footer { color: #60676e; font-size: .95rem; }
+    </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
-            @Html.ActionLink("Nombre de la aplicación", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Alternar navegación" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Inicio", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Acerca de", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Contacto", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                </ul>
-            </div>
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">Gestión de Proyectos</a>
+            @if (Session["Token"] != null)
+            {
+                <div class="navbar-nav me-auto">
+                    <a class="nav-link" href="@Url.Action("Index", "Dashboard")">Dashboard</a>
+                    <a class="nav-link" href="@Url.Action("Index", "Proyectos")">Proyectos</a>
+                    <a class="nav-link" href="@Url.Action("Index", "Tareas")">Tareas</a>
+                    @if ((string)Session["Rol"] == "Administrador")
+                    {
+                        <a class="nav-link" href="@Url.Action("Index", "Usuarios")">Usuarios</a>
+                    }
+                </div>
+                <span class="text-white me-3">@Session["NombreUsuario"] (@Session["Rol"])</span>
+               using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "m-0" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
+                }
+            }
+            else
+            {
+                <div class="navbar-nav ms-auto"><a class="nav-link" href="@Url.Action("Login", "Account")">Iniciar sesión</a></div>
+            }
         </div>
     </nav>
-    <div class="container body-content">
+    <main class="container body-content">
+        @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
+        @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
         @RenderBody()
         <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - Mi aplicación ASP.NET</p>
-        </footer>
-    </div>
-
+        <footer>© @DateTime.Now.Year - Sistema de Gestión de Proyectos y Tareas · UNED 03101</footer>
+    </main>
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("scripts", required: false)

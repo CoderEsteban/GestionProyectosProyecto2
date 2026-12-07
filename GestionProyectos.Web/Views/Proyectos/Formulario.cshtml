@@ -1,0 +1,44 @@
+﻿@model GestionProyectos.Web.Models.ProyectoFormulario
+@{
+    bool edicion = Model.Id > 0;
+    ViewBag.Title = edicion ? "Editar proyecto" : "Nuevo proyecto";
+}
+<div class="form-container">
+<h1>@ViewBag.Title</h1>
+@using (Html.BeginForm(edicion ? "Editar" : "Nuevo", "Proyectos", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Nombre, "Nombre", new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", maxlength = "150", required = "required" })
+    </div>
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Descripcion, "Descripción", new { @class = "form-label" })
+        @Html.TextAreaFor(m => m.Descripcion, 3, 50, new { @class = "form-control", maxlength = "1000", required = "required" })
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.FechaInicio, "Fecha de inicio", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.FechaInicio, new { @class = "form-control", type = "date", required = "required" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.FechaFinEstimada, "Fecha estimada de fin", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.FechaFinEstimada, new { @class = "form-control", type = "date" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.IdEstado, "Estado", new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.IdEstado, (IEnumerable<SelectListItem>)ViewBag.Estados, "Seleccione", new { @class = "form-select", required = "required" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.IdResponsable, "Responsable", new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.IdResponsable, (IEnumerable<SelectListItem>)ViewBag.Responsables, "Seleccione", new { @class = "form-select", required = "required" })
+        </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Guardar proyecto</button>
+    <a class="btn btn-secondary" href="@Url.Action("Index")">Cancelar</a>
+}
+</div>
